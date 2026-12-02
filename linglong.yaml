@@ -1,0 +1,45 @@
+version: "1"
+
+package:
+  id: de.www.uvena.gigolo
+  name: gigolo
+  version: 0.5.4.1
+  kind: app
+  description: |
+    Gigolo is a frontend to easily manage connections to remote filesystems
+    using GIO/GVfs. It allows you to quickly connect/mount a remote filesystem
+    and manage bookmarks of such.
+
+command:
+  - /opt/apps/de.www.uvena.gigolo/files/bin/gigolo
+
+base: org.deepin.base/25.2.2
+
+sources:
+  - kind: archive
+    url: https://share.cicd.getdeepin.org/ziggy-pool/linyaps-apps-packaging-CI/25M8.top500-init.stage-1.sysRepo/gigolo_0.5.4.orig.tar.bz2
+    digest: 29951a16ca48c5350fa862417a253bc45c2762106027c216bb7a56eabdd7f0f6
+    name: gigolo
+
+build: |
+  set -e
+  cd /project/linglong/sources/gigolo/gigolo-*
+  ./configure --prefix=${PREFIX} 
+  make -j$(nproc)
+  make install
+  # Normalize app id: desktop entry must match the ll id
+  mv ${PREFIX}/share/applications/gigolo.desktop ${PREFIX}/share/applications/de.www.uvena.gigolo.desktop
+  # Make artifacts world-readable for the multi-user runtime environment
+  chmod -R a+rX ${PREFIX}
+
+buildext:
+  apt:
+    build_depends:
+      - build-essential
+      - pkg-config
+      - gettext
+      - libgtk-3-dev
+      - libglib2.0-dev
+    depends:
+      - libgtk-3-0
+      - libglib2.0-0
